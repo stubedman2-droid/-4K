@@ -1,22 +1,218 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  font-family: Arial, sans-serif;
+  color: #fff;
+  background: #080810;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100%;
+  background: #080810;
+}
+
+body {
+  min-height: 100vh;
+  background-image: radial-gradient(ellipse at 50% 0%, #30134f 0%, #080810 65%);
+}
+
+.header {
+  min-height: 75px;
+  padding: 18px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #100d19;
+  border-bottom: 1px solid #38244f;
+}
+
+.brand {
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.brand span {
+  color: #b879ff;
+}
+
+.status {
+  color: #b879ff;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.container {
+  width: min(850px, 92%);
+  margin: auto;
+  padding: 65px 0;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 45px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 9px 17px;
+  border: 1px solid #8851c5;
+  border-radius: 30px;
+  color: #d0aaff;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.hero h1 {
+  font-size: clamp(35px, 7vw, 60px);
+  margin: 23px 0 15px;
+}
+
+.hero h1 span {
+  color: #b879ff;
+}
+
+.hero p {
+  color: #aaa3b8;
+  line-height: 1.8;
+}
+
+.upload-box {
+  text-align: center;
+  padding: 55px 20px;
+  border: 2px dashed #8651c1;
+  border-radius: 20px;
+  background: rgba(25, 18, 38, .95);
+  transition: .3s;
+}
+
+.upload-box.dragging {
+  background: #35204d;
+  border-color: #d0aaff;
+}
+
+.upload-icon {
+  font-size: 55px;
+  color: #bd83ff;
+  margin-bottom: 15px;
+}
+
+.upload-box h2 {
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.upload-box p,
+.upload-box small {
+  color: #aaa3b8;
+  line-height: 1.8;
+}
+
+button {
+  display: block;
+  margin: 25px auto;
+  padding: 16px 35px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #7639d4, #bd70ff);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  letter-spacing: 1px;
+  font-size: 13px;
+}
+
+button:hover {
+  filter: brightness(1.2);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.editor {
+  margin-top: 30px;
+  padding: 25px;
+  border: 1px solid #493263;
+  border-radius: 18px;
+  background: #15111f;
+}
+
+.editor[hidden] {
+  display: none !important;
+}
+
+.editor h2 {
+  margin: 22px 0;
+  color: #c59aff;
+}
+
+video {
+  display: block;
+  width: 100%;
+  max-height: 450px;
+  background: #000;
+  border-radius: 12px;
+}
+
+.video-info {
+  margin: 15px 0;
+  color: #aaa;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+label {
+  display: block;
+  margin: 20px 0 9px;
+  color: #d2c6e2;
+  font-size: 14px;
+}
+
+select {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  background: #251c32;
+  border: 1px solid #62417f;
+  border-radius: 9px;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+select option {
+  background: #171020;
+  color: white;
+}
+
+.progress-area {
+  margin-top: 25px;
+  text-align: center;
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background: #30243d;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
 #progressBar {
   width: 0%;
   height: 100%;
   background: linear-gradient(90deg, #7639d4, #bd70ff);
   border-radius: 20px;
   transition: width .2s;
-}
-
-.progress-track {
-  width: 100%;
-  height: 10px;
-  background: #292136;
-  border-radius: 20px;
-  overflow: hidden;
-}
-
-.progress-area {
-  margin-top: 25px;
-  text-align: center;
 }
 
 .progress-area p {
@@ -29,7 +225,7 @@
   width: fit-content;
   margin: 20px auto;
   padding: 15px 30px;
-  background: #6d35bb;
+  background: #7137bc;
   color: white;
   text-decoration: none;
   border-radius: 9px;
@@ -37,10 +233,46 @@
 }
 
 #downloadBtn[hidden] {
-  display: none;
+  display: none !important;
 }
 
-button:disabled {
-  opacity: .5;
-  cursor: wait;
+#message {
+  text-align: center;
+  color: #c49aff;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  color: #777080;
+  border-top: 1px solid #292238;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .header {
+    padding: 18px 4%;
+  }
+
+  .brand {
+    font-size: 16px;
+  }
+
+  .status {
+    font-size: 8px;
+  }
+
+  .container {
+    padding: 40px 0;
+  }
+
+  .upload-box {
+    padding: 40px 15px;
+  }
+
+  .editor {
+    padding: 18px;
+  }
 }
