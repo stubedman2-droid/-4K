@@ -196,12 +196,16 @@ exportBtn.addEventListener("click", async () => {
     downloadBtn.hidden = false;
     message.textContent = "Video processed successfully!";
     progressText.textContent = "Completed";
-  } catch (error) {
-    console.error(error);
-    message.textContent =
-      "Processing failed: " + error.message;
-  } finally {
-    processing = false;
-    exportBtn.disabled = false;
+  
+} catch (error) {
+  console.error("ZENO ERROR:", error);
+
+  message.textContent =
+    "ERROR: " + (error.stack || error.message || String(error));
+
+  progressText.textContent = "Failed";
+} finally {
+  processing = false;
+  exportBtn.disabled = false;
   }
-});
+  
