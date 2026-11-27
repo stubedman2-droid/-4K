@@ -1,4 +1,5 @@
 import "./style.css";
+import { processVideo } from "./ffmpeg.js";
 
 document.querySelector("#app").innerHTML = `
   <header class="header">
@@ -19,7 +20,7 @@ document.querySelector("#app").innerHTML = `
       <p>Choose or drag your video here</p>
       <input type="file" id="videoInput" accept="video/*" hidden>
       <button id="uploadBtn">SELECT VIDEO</button>
-      <small>MP4, MOV, WEBM and other browser-supported formats</small>
+      <small>MP4, MOV, WEBM and browser-supported formats</small>
     </section>
 
     <section id="editor" class="editor" hidden>
@@ -59,7 +60,15 @@ document.querySelector("#app").innerHTML = `
         <option value="balanced">Balanced</option>
       </select>
 
+      <div class="progress-area">
+        <div class="progress-track">
+          <div id="progressBar"></div>
+        </div>
+        <p id="progressText">Ready</p>
+      </div>
+
       <button id="exportBtn">PREPARE VIDEO</button>
+      <a id="downloadBtn" hidden>DOWNLOAD VIDEO</a>
       <p id="message"></p>
     </section>
   </main>
@@ -74,9 +83,15 @@ const editor = document.querySelector("#editor");
 const preview = document.querySelector("#preview");
 const info = document.querySelector("#videoInfo");
 const message = document.querySelector("#message");
+const exportBtn = document.querySelector("#exportBtn");
+const downloadBtn = document.querySelector("#downloadBtn");
+const progressBar = document.querySelector("#progressBar");
+const progressText = document.querySelector("#progressText");
 
 let selectedFile = null;
 let videoURL = null;
+let downloadURL = null;
+let processing = false;
 
 uploadBtn.addEventListener("click", () => input.click());
 
@@ -89,10 +104,12 @@ function loadVideo(file) {
   selectedFile = file;
 
   if (videoURL) URL.revokeObjectURL(videoURL);
-  videoURL = URL.createObjectURL(file);
+  if (downloadURL) URL.revokeObjectURL(downloadURL);
 
+  videoURL = URL.createObjectURL(file);
   preview.src = videoURL;
   editor.hidden = false;
+  downloadBtn.hidden = true;
 
   info.textContent =
     `${file.name} • ${(file.size / 1024 / 1024).toFixed(2)} MB`;
@@ -120,9 +137,71 @@ dropZone.addEventListener("drop", event => {
   loadVideo(event.dataTransfer.files[0]);
 });
 
-document.querySelector("#exportBtn").addEventListener("click", () => {
-  if (!selectedFile) return;
+function getVideoDimensions() {
+  return new Promise((resolve, reject) => {
+    if (preview.videoWidth && preview.videoHeight) {
+      resolve({
+        width: preview.videoWidth,
+        height: preview.videoHeight
+      });
+      return;
+    }
 
-  message.textContent =
-    "Video loaded successfully. Export engine will be connected next.";
+    preview.addEventListener("loadedmetadata", () => {
+      resolve({
+        width: preview.videoWidth,
+        height: preview.videoHeight
+      });
+    }, { once: true });
+
+    preview.addEventListener("error", reject, { once: true });
+  });
+}
+
+exportBtn.addEventListener("click", async () => {
+  if (!selectedFile || processing) return;
+
+  processing = true;
+  exportBtn.disabled = true;
+  downloadBtn.hidden = true;
+  message.textContent = "Initializing video engine...";
+
+  try {
+    const dimensions = await getVideoDimensions();
+
+    const settings = {
+      width: dimensions.width,
+      height: dimensions.height,
+      resolution: document.querySelector("#resolution").value,
+      fps: document.querySelector("#fps").value,
+      ratio: document.querySelector("#ratio").value,
+      quality: document.querySelector("#quality").value
+    };
+
+    const blob = await processVideo(
+      selectedFile,
+      settings,
+      percent => {
+        progressBar.style.width = percent + "%";
+        progressText.textContent = percent + "%";
+      }
+    );
+
+    downloadURL = URL.createObjectURL(blob);
+
+    downloadBtn.href = downloadURL;
+    downloadBtn.download =
+      "surviveZENO_" + Date.now() + ".mp4";
+
+    downloadBtn.hidden = false;
+    message.textContent = "Video processed successfully!";
+    progressText.textContent = "Completed";
+  } catch (error) {
+    console.error(error);
+    message.textContent =
+      "Processing failed: " + error.message;
+  } finally {
+    processing = false;
+    exportBtn.disabled = false;
+  }
 });
